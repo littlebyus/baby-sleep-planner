@@ -1515,15 +1515,14 @@
 
     var sMin = (field === 'start') ? v : n.start;
     var eMin = (field === 'end') ? v : n.end;
+    // 입력 중에는 화면을 다시 그리지 않는다(타이핑이 끊기지 않도록) — 값만 안내하고 넘긴다
     if (field === 'end' && eMin <= sMin){
       toast('깬 시간이 잠든 시간보다 빨라요');
-      render();
       return;
     }
     if (field === 'start' && sMin >= eMin) eMin = sMin + n.recDur;   // 방금 잠들었으면 권장 시간만큼
     if (eMin - sMin > 300){
       toast('낮잠은 5시간을 넘지 않게 넣어 주세요');
-      render();
       return;
     }
     setOverride(i, { start:minToHHMM(sMin), end:minToHHMM(eMin) });
