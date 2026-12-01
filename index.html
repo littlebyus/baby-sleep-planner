@@ -1060,10 +1060,11 @@
     if (!(span > 0)) return '';
     function pct(m){ return (m - wake) / span * 100; }
 
-    function seg(cls, s, e, label, aria){
+    // wide: 넉넉할 때, narrow: 좁을 때 쓰는 짧은 이름
+    function seg(cls, s, e, wide, narrow, aria){
       var l = pct(s), w = pct(e) - l;
       if (w <= 0.2) return '';
-      var txt = (w >= 11) ? esc(label) : '';
+      var txt = (w >= 5.5) ? esc(w >= 12 ? wide : narrow) : '';
       return '<div class="tlg-seg ' + cls + '" style="left:' + l.toFixed(2) + '%;width:' + w.toFixed(2) + '%"' +
         ' title="' + esc(aria) + '" aria-label="' + esc(aria) + '">' + txt + '</div>';
     }
@@ -1072,32 +1073,38 @@
     for (i = 0; i < plan.naps.length; i++){
       n = plan.naps[i];
       if (n.start > cur){
-        blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, n.start, '놀', '놀 ' + minToHHMM(cur) + '~' + minToHHMM(n.start));
+        blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, n.start, '놀', '놀',
+          '놀 ' + minToHHMM(cur) + '~' + minToHHMM(n.start));
         playN++;
       }
       blocks += seg('nap' + (n.n === 2 ? ' n2' : (n.n === 3 ? ' n3' : '')), n.start, n.end,
-        (plan.naps.length > 1 ? '낮잠 ' + n.n : '낮잠'),
+        plan.naps.length > 1 ? '낮잠 ' + n.n : '낮잠',
+        plan.naps.length > 1 ? '낮' + n.n : '낮잠',
         '낮잠 ' + n.n + ' ' + minToHHMM(n.start) + '~' + minToHHMM(n.end));
       cur = n.end;
     }
     if (plan.catnap){
       if (plan.catnap.start > cur){
-        blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, plan.catnap.start, '놀', '놀 ' + minToHHMM(cur) + '~' + minToHHMM(plan.catnap.start));
+        blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, plan.catnap.start, '놀', '놀',
+          '놀 ' + minToHHMM(cur) + '~' + minToHHMM(plan.catnap.start));
         playN++;
       }
-      blocks += seg('catnap', plan.catnap.start, plan.catnap.end, '쪽잠',
+      blocks += seg('catnap', plan.catnap.start, plan.catnap.end, '쪽잠', '쪽',
         '보충 쪽잠 ' + minToHHMM(plan.catnap.start) + '~' + minToHHMM(plan.catnap.end));
       cur = plan.catnap.end;
     }
     if (bed > cur){
-      blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, bed, '놀', '놀 ' + minToHHMM(cur) + '~' + minToHHMM(bed));
+      blocks += seg('play' + (playN % 2 ? ' alt' : ''), cur, bed, '놀', '놀',
+        '놀 ' + minToHHMM(cur) + '~' + minToHHMM(bed));
     }
-    blocks += seg('night', bed, end, '밤잠', '밤잠 ' + minToHHMM(bed) + '부터');
+    blocks += seg('night', bed, end, '밤잠', '밤', '밤잠 ' + minToHHMM(bed) + '부터');
 
     var feeds = '', fm = [wake];
     for (i = 0; i < plan.naps.length; i++) fm.push(plan.naps[i].end);
     for (i = 0; i < fm.length; i++){
-      feeds += '<span class="tlg-feedmark" style="left:' + pct(fm[i]).toFixed(2) + '%" title="먹 ' + minToHHMM(fm[i]) + '">🍼</span>';
+      var fp = pct(fm[i]);
+      var fst = fp < 1.5 ? 'left:0;transform:none' : (fp > 98.5 ? 'left:auto;right:0;transform:none' : 'left:' + fp.toFixed(2) + '%');
+      feeds += '<span class="tlg-feedmark" style="' + fst + '" title="먹 ' + minToHHMM(fm[i]) + '">🍼</span>';
     }
 
     var step = span > 600 ? 180 : (span > 300 ? 120 : 60);
