@@ -196,24 +196,24 @@
   .tag.short{background:var(--coral-l);color:var(--coral-d)}
   .tag.power{background:var(--gold-l);color:var(--gold-d)}
 
-  .nap-acts{display:flex;gap:6px;margin-top:9px}
-  .nbtn{
-    flex:1;min-height:40px;border-radius:11px;border:1px solid #E7DCC9;background:#fff;
-    color:var(--ink-2);font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.3px;
-    padding:6px 4px;cursor:pointer;
+  /* 사후 기록: 시간 입력이 곧 수정 */
+  .nap-times{display:flex;align-items:flex-end;gap:6px;margin-top:8px}
+  .ntf{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .ntf span{font-size:9.5px;font-weight:800;color:var(--ink-3);letter-spacing:-.2px;padding-left:2px}
+  .ntf input{
+    width:100%;min-height:44px;border-radius:11px;border:1px solid #E7DCC9;background:#fff;
+    font:inherit;font-size:16px;font-weight:800;color:var(--ink);text-align:center;
+    font-variant-numeric:tabular-nums;padding:4px 2px;
   }
-  .nbtn:active{transform:translateY(1px)}
-  .nbtn.now{flex:1.3;background:var(--sage-l);border-color:#CADEC3;color:var(--sage-d)}
-  .nbtn.more{flex:0 0 42px;font-size:15px;line-height:1;color:var(--ink-3);padding:0}
-  .nbtn.more[aria-expanded="true"]{background:var(--lav-l);border-color:#E1D8F0;color:var(--lav-d)}
-  .nap-more{display:flex;gap:6px;margin-top:6px}
-  .mbtn{
-    flex:1;min-height:36px;border-radius:10px;border:1px dashed #E3D6C2;background:#FFFDF9;
-    color:var(--ink-2);font:inherit;font-size:10.5px;font-weight:700;letter-spacing:-.4px;
-    padding:5px 3px;cursor:pointer;line-height:1.25;
+  .ntf input:focus{outline:2px solid #C9BCE4;outline-offset:1px}
+  .ntf-til{color:var(--ink-3);font-size:11px;padding-bottom:15px;flex:0 0 auto}
+  .nap-quick{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px}
+  .qlink{
+    background:none;border:0;padding:4px 0;color:var(--ink-3);
+    font:inherit;font-size:10.5px;font-weight:700;letter-spacing:-.2px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px;
   }
-  .mbtn:active{transform:translateY(1px)}
-  .undo{display:inline-block;margin:7px 0 0;background:none;border:0;padding:0;color:var(--ink-3);font:inherit;font-size:10.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+  .qlink:active{color:var(--ink)}
   .btn{
     min-height:42px;border-radius:12px;border:1px solid var(--line);background:#FBF6EC;
     color:var(--ink);font:inherit;font-size:12px;font-weight:700;letter-spacing:-.3px;
@@ -221,18 +221,6 @@
   }
   .btn:active{transform:translateY(1px)}
 
-  .editor{margin-top:11px;padding:11px;border-radius:14px;background:#F9F4EA;border:1px solid #EDE2D1}
-  .ed-row{display:flex;gap:9px}
-  .ed-field{flex:1;display:block}
-  .ed-field span{display:block;font-size:10.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px;letter-spacing:-.2px}
-  .ed-field input{
-    width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:#fff;
-    font:inherit;font-size:16px;font-weight:700;text-align:center;color:var(--ink);padding:6px;
-    font-variant-numeric:tabular-nums;
-  }
-  .ed-actions{display:flex;gap:7px;margin-top:9px}
-  .ed-actions .btn{flex:1}
-  .ed-actions .primary{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
 
   /* ── 밤잠 행 ── */
   .bed-row{
@@ -951,8 +939,8 @@
 
   var NIGHT_PAD = 60;          // 타임라인 그래프: 밤잠 블록을 보여 줄 꼬리 길이(분)
 
-  /* ── 오늘 흐름: 낮잠 한 줄 ───────────────────────────── */
-  function napRowHTML(n, profile, editing, moreIdx, nowMinV){
+  /* ── 오늘 흐름: 낮잠 한 줄 (재우고 나서 기록하는 흐름) ───── */
+  function napRowHTML(n, profile, nowMinV){
     var accent = ACCENTS[(n.n - 1) % ACCENTS.length];
     var isNow = (nowMinV !== null && nowMinV !== undefined && nowMinV >= n.start && nowMinV < n.end);
     var cls = 'nap-row' + (n.shortNap ? ' is-short' : '') + (isNow ? ' is-now' : '');
@@ -969,47 +957,36 @@
 
     var head = '<div class="nap-line">' +
       '<span class="nap-badge">' + (profile.naps > 1 ? '낮잠 ' + n.n : '낮잠') + '</span>' +
-      '<span class="nap-time">' + minToHHMM(n.start) + '<span class="til">~</span>' + minToHHMM(n.end) + '</span>' +
       tags +
       '<span class="nap-dur">' + fmtDur(n.dur) + '</span>' +
-      '</div>' +
-      (sub ? '<p class="nap-sub' + (n.over > 0 ? ' warn' : '') + '">' + sub + '</p>' : '');
-
-    var body;
-    if (editing){
-      body = '<div class="editor">' +
-        '<div class="ed-row">' +
-          '<label class="ed-field"><span>잠든 시간</span><input type="time" data-field="start" data-i="' + n.i + '" value="' + minToHHMM(n.start) + '"></label>' +
-          '<label class="ed-field"><span>깬 시간</span><input type="time" data-field="end" data-i="' + n.i + '" value="' + minToHHMM(n.end) + '"></label>' +
-        '</div>' +
-        '<div class="ed-actions">' +
-          '<button class="btn primary" data-act="save" data-i="' + n.i + '">저장</button>' +
-          '<button class="btn" data-act="cancel">취소</button>' +
-        '</div>' +
       '</div>';
-    } else {
-      body = '<div class="nap-acts">' +
-        '<button class="nbtn now" data-act="now" data-i="' + n.i + '">😴 잠들었어요</button>' +
-        '<button class="nbtn" data-act="shortnap" data-i="' + n.i + '">⚡ 일찍 깼어요</button>' +
-        '<button class="nbtn more" data-act="more" data-i="' + n.i + '" aria-expanded="' + (moreIdx === n.i ? 'true' : 'false') + '" aria-label="낮잠 ' + n.n + ' 더 보기">⋯</button>' +
-        '</div>';
-      if (moreIdx === n.i){
-        body += '<div class="nap-more">' +
-          '<button class="mbtn" data-act="late" data-i="' + n.i + '">🚗 30분 밀렸어요</button>' +
-          '<button class="mbtn" data-act="edit" data-i="' + n.i + '">✏️ 시간 수정</button>' +
-          (n.edited ? '<button class="mbtn" data-act="undo" data-i="' + n.i + '">↺ 기록 되돌리기</button>' : '') +
-          '</div>';
-      }
-      if (n.edited) body += '<button class="undo" data-act="undo" data-i="' + n.i + '">이 낮잠 기록 되돌리기</button>';
-    }
 
-    return '<article class="' + cls + '" data-i="' + n.i + '" style="--accent:' + accent + '">' + head + body + '</article>';
+    var times = '<div class="nap-times">' +
+      '<label class="ntf"><span>잠든</span>' +
+        '<input type="time" data-field="start" data-i="' + n.i + '" value="' + minToHHMM(n.start) + '" aria-label="낮잠 ' + n.n + ' 잠든 시간"></label>' +
+      '<span class="ntf-til" aria-hidden="true">~</span>' +
+      '<label class="ntf"><span>깬</span>' +
+        '<input type="time" data-field="end" data-i="' + n.i + '" value="' + minToHHMM(n.end) + '" aria-label="낮잠 ' + n.n + ' 깬 시간"></label>' +
+      '</div>';
+
+    var nowOk = (nowMinV !== null && nowMinV !== undefined && Math.abs(nowMinV - n.start) <= 180);
+    var quick = '<div class="nap-quick">' +
+      (nowOk ? '<button class="qlink" data-act="now" data-i="' + n.i + '">지금 잠들었어요</button>' : '') +
+      '<button class="qlink" data-act="shortnap" data-i="' + n.i + '">30분 만에 깼어요</button>' +
+      (n.edited ? '<button class="qlink" data-act="undo" data-i="' + n.i + '">↺ 처음 계산으로</button>' : '') +
+      '</div>';
+
+    return '<article class="' + cls + '" data-i="' + n.i + '" style="--accent:' + accent + '">' +
+      head + times +
+      (sub ? '<p class="nap-sub' + (n.over > 0 ? ' warn' : '') + '">' + sub + '</p>' : '') +
+      quick +
+      '</article>';
   }
 
   function skipRowHTML(plan, profile){
     return '<article class="nap-row skip">' +
       '<div class="nap-line"><span class="nap-badge">낮잠 ' + (plan.naps.length + 1) + ' 생략</span>' +
-      '<span class="nap-time" style="font-size:13px;color:#8C8375">오늘은 재우지 않아요</span></div>' +
+      '<span class="nap-dur">자동 보정</span></div>' +
       '<p class="nap-sub">하루가 밀려 마지막 낮잠을 건너뛰고 밤잠을 앞당겼어요. 많이 피곤해하면 15분 쪽잠만 재워도 괜찮아요.</p>' +
       '</article>';
   }
@@ -1155,12 +1132,12 @@
     rows += '<li><span class="ic">🌙</span><span class="lb">밤잠</span><span class="tm">' + fmtTime(plan.bedtime) + '</span></li>';
     return '<details class="tl-detail"><summary>상세 시간표 <span class="cv" aria-hidden="true">▾</span></summary><ul class="tl">' + rows + '</ul></details>';
   }
-  function scheduleHTML(computed, editing, nowMinV, moreIdx){
+  function scheduleHTML(computed, nowMinV){
     var plan = computed.plan, profile = plan.profile;
     var html = '';
     html += timelineGraphHTML(plan, profile, nowMinV);
     for (var i = 0; i < plan.naps.length; i++){
-      html += napRowHTML(plan.naps[i], profile, editing === plan.naps[i].i, moreIdx, nowMinV);
+      html += napRowHTML(plan.naps[i], profile, nowMinV);
     }
     if (plan.skipped) html += skipRowHTML(plan, profile);
     html += bedRowHTML(plan, profile, computed);
@@ -1197,8 +1174,6 @@
     overrides:{},
     opt:{},
     raw:false,
-    editing:null,
-    more:null,                               // '⋯' 더 보기 펼친 낮잠 번호
     computed:null,
     tend:0,                                  // 깨시 성향 오프셋(−15/0/+15)
     fine:{ first:0, mid:0, prebed:0 },       // 구간별 직접 조정(분)
@@ -1429,7 +1404,7 @@
       raw:state.raw, earlyBed:!!state.opt.earlyBed, catnap:!!state.opt.catnap
     });
     state.computed = computed;
-    document.getElementById('schedule').innerHTML = scheduleHTML(computed, state.editing, nowMin(), state.more);
+    document.getElementById('schedule').innerHTML = scheduleHTML(computed, nowMin());
     var fh = document.getElementById('flowHint');
     if (fh) fh.textContent = '낮잠 ' + computed.plan.naps.length + '회 · ' + fmtDur(computed.plan.totalNap);
     updateNow();
@@ -1530,6 +1505,31 @@
     persist();
   }
 
+  // 재우고 나서 기록: 시간 입력을 고치면 뒤 낮잠·밤잠이 다시 계산된다
+  function onTimeEdit(i, field, value){
+    var plan = state.computed ? state.computed.plan : null;
+    var n = plan ? findNap(plan, i) : null;
+    if (!n) return;
+    var v = hhmmToMin(value);
+    if (v === null){ render(); return; }
+
+    var sMin = (field === 'start') ? v : n.start;
+    var eMin = (field === 'end') ? v : n.end;
+    if (field === 'end' && eMin <= sMin){
+      toast('깬 시간이 잠든 시간보다 빨라요');
+      render();
+      return;
+    }
+    if (field === 'start' && sMin >= eMin) eMin = sMin + n.recDur;   // 방금 잠들었으면 권장 시간만큼
+    if (eMin - sMin > 300){
+      toast('낮잠은 5시간을 넘지 않게 넣어 주세요');
+      render();
+      return;
+    }
+    setOverride(i, { start:minToHHMM(sMin), end:minToHHMM(eMin) });
+    toast('낮잠 ' + n.n + ' ' + minToHHMM(sMin) + '~' + minToHHMM(eMin) + ' · 뒤 일정을 다시 맞췄어요');
+  }
+
   function onScheduleClick(e){
     var btn = e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
@@ -1538,13 +1538,6 @@
     var i = iAttr !== null ? parseInt(iAttr, 10) : null;
     var plan = state.computed ? state.computed.plan : null;
     var n = (plan && i !== null) ? findNap(plan, i) : null;
-
-    if (act === 'more' && i !== null){
-      state.more = (state.more === i) ? null : i;
-      render();
-      return;
-    }
-    if (act === 'now' || act === 'shortnap' || act === 'late' || act === 'cancel') state.more = null;
 
     if (act === 'now' && n){
       setOverride(i, { start:minToHHMM(nowMin()), end:null });
@@ -1555,23 +1548,6 @@
     } else if (act === 'late' && n){
       setOverride(i, { start:minToHHMM(n.start + 30), end:minToHHMM(n.end + 30) });
       toast('30분 밀린 걸로 기록했어요 · 남은 하루를 다시 짰어요');
-    } else if (act === 'edit'){
-      state.editing = i;
-      render();
-    } else if (act === 'cancel'){
-      state.editing = null;
-      render();
-    } else if (act === 'save'){
-      var sEl = document.querySelector('.editor input[data-field="start"]');
-      var eEl = document.querySelector('.editor input[data-field="end"]');
-      var sv = sEl ? sEl.value : '';
-      var ev = eEl ? eEl.value : '';
-      var patch = {};
-      patch.start = hhmmToMin(sv) !== null ? sv : null;
-      patch.end = hhmmToMin(ev) !== null ? ev : null;
-      state.editing = null;
-      setOverride(i, patch);
-      toast('기록을 반영했어요');
     } else if (act === 'undo'){
       delete state.overrides[i];
       state.opt = {};
@@ -1647,7 +1623,6 @@
     state.overrides = {};
     state.opt = {};
     state.raw = false;
-    state.editing = null;
     render();
     persist();
     toast(had ? '수정한 기록을 모두 되돌렸어요' : '아직 수정한 기록이 없어요');
@@ -1678,8 +1653,6 @@
       if (id === state.ageId) return;
       state.ageId = id;
       state.napN = ageById(id).naps;
-      state.editing = null;
-      state.more = null;
       state.opt = {};
       state.raw = false;
       // 월령이 바뀌면 직접 조정값은 새 월령 기준으로 초기화(성향 오프셋은 유지)
@@ -1700,8 +1673,6 @@
       var v = normalizeNapN(state.ageId, chip.getAttribute('data-naps'));
       if (v === currentNapN()) return;
       state.napN = v;
-      state.editing = null;
-      state.more = null;
       state.opt = {};
       state.raw = false;
       pruneOverrides();
@@ -1718,6 +1689,14 @@
     document.getElementById('finePanel').addEventListener('click', onFineClick);
 
     document.getElementById('schedule').addEventListener('click', onScheduleClick);
+    document.getElementById('schedule').addEventListener('change', function(e){
+      var el = e.target;
+      if (!el || !el.getAttribute) return;
+      var f = el.getAttribute('data-field');
+      var ii = el.getAttribute('data-i');
+      if (!f || ii === null || ii === undefined) return;
+      onTimeEdit(parseInt(ii, 10), f, el.value);
+    });
     document.getElementById('copyBtn').addEventListener('click', copySchedule);
     document.getElementById('resetBtn').addEventListener('click', resetAll);
 
