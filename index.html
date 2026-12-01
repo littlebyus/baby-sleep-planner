@@ -179,7 +179,7 @@
   /* ── 오늘 흐름 · 낮잠 행 ── */
   .nap-row{
     position:relative;background:#FBF7EF;border:1px solid #EFE6D8;border-radius:15px;
-    padding:11px 12px 11px 15px;margin:0 0 9px;
+    padding:11px 12px 13px 15px;margin:0 0 9px;
   }
   .nap-row::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--accent,#8CA98A);opacity:.7}
   .nap-row.is-short::before{background:var(--coral)}
@@ -903,7 +903,7 @@
     if (nowMin < plan.bedtime){
       return { type:'prebed', text:'마지막 놀이 시간이에요 · 밤잠까지 ' + fmtDur(plan.bedtime - nowMin) + ' 남았어요' };
     }
-    return { type:'done', text:'오늘 스케줄은 끝났어요 · 내일 아침 기상 시간으로 다시 맞춰 보세요 🌙' };
+    return { type:'done', text:'오늘 스케줄은 끝났어요 · 내일 다시 맞춰요 🌙' };
   }
 
   /* ── 4. 문구 ───────────────────────────────────────────── */
