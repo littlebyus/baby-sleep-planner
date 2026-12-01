@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EE">
+<title>먹놀잠 수면 계산기 · 우리 아기 낮잠·밤잠 시간</title>
+<meta name="description" content="아기 월령을 고르고 아침 기상 시간만 넣으면 낮잠 1·2·3과 밤잠 시간을 먹놀잠 흐름대로 계산해 드려요. 쪽잠·외출로 하루가 꼬여도 원터치로 다시 맞춰요.">
+<meta property="og:title" content="🍼 먹놀잠 수면 계산기">
+<meta property="og:description" content="월령별 깨시·낮잠 횟수로 오늘 낮잠과 밤잠 시간을 바로 계산. 쪽잠·외출 보정까지.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --cream:#FBF6EE;
+    --card:#FFFDF9;
+    --ink:#3D3934;
+    --ink-2:#7A7268;
+    --ink-3:#A79E92;
+    --line:#EFE6D9;
+    --sage:#8CA98A; --sage-l:#E8F0E5; --sage-d:#57754F;
+    --coral:#EC9C86; --coral-l:#FCEAE3; --coral-d:#B96A55;
+    --lav:#B4A6D3; --lav-l:#EFEAF8; --lav-d:#6F6296;
+    --gold:#D9B36A; --gold-l:#FBF0DA; --gold-d:#9A7630;
+    --shadow:0 10px 24px rgba(150,128,105,.10);
+    --shadow-sm:0 4px 12px rgba(150,128,105,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 55% at 18% -8%, #F4EBDB 0%, rgba(244,235,219,0) 62%),
+      radial-gradient(90% 45% at 100% 8%, #EAF1E4 0%, rgba(234,241,228,0) 55%),
+      var(--cream);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,"Malgun Gothic",sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:460px;margin:0 auto;padding:22px 16px 8px}
+
+  /* ── header ── */
+  .app-head{text-align:center;padding:6px 4px 20px}
+  .app-head .emoji{font-size:34px;line-height:1;display:block;margin-bottom:8px;filter:drop-shadow(0 5px 10px rgba(150,120,90,.16))}
+  .app-head h1{margin:0;font-size:22px;letter-spacing:-.7px;font-weight:800}
+  .app-head p{margin:7px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+
+  /* ── cards ── */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .card-head h2{margin:0;font-size:15px;letter-spacing:-.35px;font-weight:800}
+  .hint{font-size:11.5px;color:var(--ink-3);font-weight:600}
+
+  /* ── age chips ── */
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    flex:0 0 auto;min-height:44px;padding:9px 12px;border-radius:13px;
+    border:1px solid var(--line);background:#FBF6EC;color:var(--ink-2);
+    font:inherit;font-size:13px;font-weight:700;letter-spacing:-.3px;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s,transform .1s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{
+    background:var(--sage-l);border-color:#BFD5B8;color:var(--sage-d);
+    box-shadow:inset 0 0 0 1px rgba(140,169,138,.55);
+  }
+
+  /* ── 깨시 성향 ── */
+  .tend-chips{display:flex;gap:7px}
+  .tend-chips .chip{
+    flex:1 1 0;min-width:0;padding:10px 4px 9px;text-align:center;line-height:1.3;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .tend-chips .chip .t-em{font-size:17px;line-height:1.1}
+  .tend-chips .chip .t-name{font-size:12px;font-weight:800;letter-spacing:-.35px}
+  .tend-chips .chip .t-sub{font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:-.2px}
+  .tend-chips .chip[aria-pressed="true"] .t-sub{color:var(--sage-d)}
+  .tend-current{
+    margin:11px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.65;letter-spacing:-.2px;
+    background:#FBF7EF;border:1px dashed #EADFCB;border-radius:12px;padding:9px 11px;
+  }
+  .tend-current b{color:var(--ink);font-weight:800}
+  .tend-current .tcur-tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;color:var(--sage-d)}
+  .toggle{
+    width:100%;margin-top:10px;min-height:44px;border-radius:13px;border:1px solid var(--line);
+    background:#F6F1E7;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:800;
+    letter-spacing:-.3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .toggle:active{transform:translateY(1px)}
+  .toggle[aria-expanded="true"]{background:var(--lav-l);border-color:#E1D8F0;color:var(--lav-d)}
+  .toggle .cv{font-size:9px;opacity:.8}
+  .fine-panel{margin-top:0}
+  .fine-panel:not(:empty){margin-top:10px;padding:11px 12px;border-radius:14px;background:#F9F4EA;border:1px solid #EDE2D1}
+  .fine-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 0;border-bottom:1px dashed #EADFCD}
+  .fine-rows .fine-row:last-child{border-bottom:0}
+  .fine-row.is-off{opacity:.55}
+  .fine-name{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+  .fine-val{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;margin-top:1px;letter-spacing:-.2px}
+  .fine-val .dl{color:var(--lav-d);font-weight:800}
+  .fine-btns{display:flex;gap:6px;flex:0 0 auto}
+  .fbtn{
+    min-width:52px;min-height:40px;border-radius:11px;border:1px solid var(--line);background:#FFFDF9;
+    color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+    font-variant-numeric:tabular-nums;padding:0 8px;
+  }
+  .fbtn:active{transform:translateY(1px);background:#F6EFE2}
+  .fine-reset{
+    width:100%;margin-top:10px;min-height:42px;border-radius:11px;border:1px solid #E4D7C4;
+    background:#FFFDF9;color:var(--ink-2);font:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.2px;cursor:pointer;
+  }
+  .fine-reset:active{transform:translateY(1px);background:#F6EFE2}
+  .fine-note{margin:8px 2px 0;font-size:10.5px;color:var(--ink-3);line-height:1.55;letter-spacing:-.1px}
+
+  /* ── summary ── */
+  .summary{background:linear-gradient(158deg,#FFFDF9 0%,#F4F8F1 100%);border-color:#E2EDDD}
+  .sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .sum-item{text-align:center;padding:10px 3px 9px;background:rgba(255,255,255,.8);border:1px solid #EAF0E6;border-radius:14px}
+  .sum-label{display:block;font-size:11px;color:var(--ink-2);margin-bottom:3px;font-weight:600;letter-spacing:-.2px}
+  .sum-item strong{display:block;font-size:14px;letter-spacing:-.4px;font-weight:800;color:var(--ink)}
+  .sum-tend{margin:10px 0 0;text-align:center;font-size:10.5px;font-weight:800;color:var(--sage-d);letter-spacing:-.2px;background:#fff;border:1px solid #E7EFE3;border-radius:9px;padding:4px 8px}
+  .sum-tend.is-set{background:var(--sage-l);border-color:#D5E4CF}
+  .sum-detail{margin:12px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.65;letter-spacing:-.2px}
+  .sum-bed{margin:9px 0 0;font-size:12px;color:var(--sage-d);font-weight:700}
+  .sum-tip{margin:9px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.6;background:#FFFCF4;border:1px dashed #EDE0C8;border-radius:12px;padding:9px 11px}
+
+  /* ── wake time ── */
+  .wake-row{display:flex;align-items:stretch;gap:9px}
+  .step{
+    width:58px;min-height:52px;border-radius:15px;border:1px solid var(--line);
+    background:#FBF6EC;color:var(--ink-2);font:inherit;font-size:13px;font-weight:800;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .step:active{transform:scale(.97);background:#F5EEDF}
+  .wake-input{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    background:#F8F2E7;border:1px solid var(--line);border-radius:15px;padding:4px 6px;
+  }
+  #wakeTime{
+    border:0;background:transparent;font:inherit;font-size:25px;font-weight:800;
+    letter-spacing:-.8px;color:var(--ink);text-align:center;width:100%;
+    font-variant-numeric:tabular-nums;padding:2px 0;
+  }
+  #wakeTime::-webkit-date-and-time-value{text-align:center}
+  .micro{margin:10px 2px 0;font-size:11px;color:var(--ink-3);line-height:1.55}
+
+  /* ── now banner ── */
+  .now-banner{
+    display:flex;gap:9px;align-items:flex-start;
+    border-radius:16px;padding:12px 14px;font-size:12.5px;font-weight:700;
+    line-height:1.5;letter-spacing:-.2px;margin:0 0 12px;border:1px solid transparent;
+  }
+  .now-banner .dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:currentColor;opacity:.75}
+  .now-banner.play{background:var(--sage-l);border-color:#D9E7D3;color:var(--sage-d)}
+  .now-banner.sleep{background:var(--lav-l);border-color:#E2DAF2;color:var(--lav-d)}
+  .now-banner.prebed{background:var(--gold-l);border-color:#F0E1C3;color:var(--gold-d)}
+  .now-banner.done,.now-banner.before{background:#F6F1E8;border-color:#EDE3D3;color:var(--ink-2)}
+
+  /* ── schedule ── */
+  .sched-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 4px 10px;font-size:11.5px;color:var(--ink-2);letter-spacing:-.2px}
+  .sched-head b{color:var(--ink);font-size:12.5px}
+  .sched-head .r{color:var(--ink-3)}
+
+  .nap-card{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:15px 15px 14px;padding-left:19px;box-shadow:var(--shadow);margin-bottom:11px;overflow:hidden;
+  }
+  .nap-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent,#8CA98A);opacity:.9}
+  .nap-card.is-short::before{background:var(--coral)}
+  .nap-card.skip{background:#FAF6EE;border-style:dashed}
+  .nap-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .nap-badge{
+    font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:var(--accent,#5C7B59);
+    background:#F3F7F2;
+    background:color-mix(in srgb,var(--accent,#8CA98A) 14%,#fff);
+    border-radius:9px;padding:4px 9px;
+  }
+  .nap-max{font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:-.2px;text-align:right}
+  .nap-time{
+    font-size:clamp(19px,5.2vw,23px);font-weight:800;letter-spacing:-1px;
+    margin:8px 0 4px;font-variant-numeric:tabular-nums;line-height:1.25;
+  }
+  .nap-time .til{color:var(--ink-3);font-weight:600;font-size:.72em;margin:0 1px}
+  .nap-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--ink-2);letter-spacing:-.2px}
+  .pill{background:#F6F1E7;border:1px solid #EEE4D5;border-radius:8px;padding:2px 7px;font-weight:700;font-size:11px;color:var(--ink-2)}
+  .pill.edited{background:var(--lav-l);border-color:#E1D8F0;color:var(--lav-d)}
+  .pill.short{background:var(--coral-l);border-color:#F7D3C8;color:var(--coral-d)}
+  .pill.power{background:var(--gold-l);border-color:#F0DFC0;color:var(--gold-d)}
+  .meta-x{color:var(--ink-3);font-weight:600}
+
+  .calib{
+    margin:9px 0 0;font-size:11.5px;line-height:1.5;letter-spacing:-.2px;font-weight:700;
+    background:var(--gold-l);border:1px solid #F0E0C1;color:var(--gold-d);
+    border-radius:11px;padding:8px 10px;
+  }
+  .calib.late{background:#EEF3FA;border-color:#DCE6F4;color:#4C6D96}
+  .calib.cool{background:var(--lav-l);border-color:#E3DAF3;color:var(--lav-d)}
+
+  .flow{
+    display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    margin:11px 0 0;padding:8px 9px;background:#FBF7EF;border:1px solid #F1E8DA;border-radius:12px;
+    font-size:10.5px;letter-spacing:-.3px;color:var(--ink-2);
+  }
+  .flow .fi{font-weight:700;white-space:nowrap}
+  .flow .fi b{color:var(--ink);font-weight:800}
+  .flow .ar{color:#D6CBB9;font-size:10px}
+
+  .warn{
+    margin:9px 0 0;font-size:11.5px;line-height:1.5;letter-spacing:-.2px;font-weight:700;
+    background:var(--coral-l);border:1px solid #F6D2C6;color:var(--coral-d);
+    border-radius:11px;padding:8px 10px;
+  }
+
+  .nap-actions{display:flex;gap:7px;margin-top:11px}
+  .btn{
+    min-height:44px;border-radius:13px;border:1px solid var(--line);background:#FBF6EC;
+    color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.3px;
+    padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-now{flex:1;background:var(--sage-l);border-color:#C9DCC2;color:var(--sage-d);font-size:13px}
+  .quick{display:flex;gap:6px;margin-top:7px}
+  .qbtn{
+    flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:#FFFDF9;
+    color:var(--ink-2);font:inherit;font-size:11px;font-weight:700;letter-spacing:-.5px;
+    padding:8px 5px;cursor:pointer;line-height:1.3;
+  }
+  .qbtn:active{transform:translateY(1px);background:#FBF3E6}
+  .qbtn.ghost{background:#FBF6EC}
+  .undo{margin-top:9px;background:none;border:0;padding:2px;color:var(--ink-3);font:inherit;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer}
+
+  .editor{margin-top:11px;padding:11px;border-radius:14px;background:#F9F4EA;border:1px solid #EDE2D1}
+  .ed-row{display:flex;gap:9px}
+  .ed-field{flex:1;display:block}
+  .ed-field span{display:block;font-size:10.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px;letter-spacing:-.2px}
+  .ed-field input{
+    width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:16px;font-weight:700;text-align:center;color:var(--ink);padding:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .ed-actions{display:flex;gap:7px;margin-top:9px}
+  .ed-actions .btn{flex:1}
+  .ed-actions .primary{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+
+  /* ── bedtime ── */
+  .bed-card{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#3F3A4C 0%,#514A66 55%,#5E5675 100%);
+    color:#F6F1E8;border-radius:22px;padding:18px 17px 16px;margin:14px 0 12px;
+    box-shadow:0 14px 30px rgba(63,58,76,.26);
+  }
+  .bed-card::after{
+    content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,234,196,.22) 0%,rgba(255,234,196,0) 70%);
+  }
+  .bed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:-.2px;opacity:.9}
+  .bed-badge{font-size:10.5px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:3px 8px;letter-spacing:-.2px}
+  .bed-time{font-size:38px;font-weight:800;letter-spacing:-1.6px;margin:7px 0 2px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .bed-meta{font-size:11.5px;opacity:.82;letter-spacing:-.2px}
+  .bed-note{margin:10px 0 0;font-size:11.5px;line-height:1.6;letter-spacing:-.2px;background:rgba(255,255,255,.1);border-radius:11px;padding:9px 11px}
+  .bed-note.warn-b{background:rgba(236,156,134,.22);color:#FFE6DC}
+  .bed-tip{margin:10px 0 0;font-size:10.5px;line-height:1.6;opacity:.72;letter-spacing:-.2px}
+  .bed-raw{margin-top:11px;display:flex;gap:7px}
+  .bed-raw button{
+    flex:1;min-height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.1);color:#F6F1E8;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+  }
+
+  /* ── suggestion ── */
+  .suggest{
+    background:linear-gradient(160deg,#FFFCF4,#FDF6E8);border:1px solid #F1E2C4;
+    border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow-sm);
+  }
+  .suggest h3{margin:0 0 4px;font-size:13.5px;letter-spacing:-.35px}
+  .suggest p{margin:0 0 11px;font-size:11.5px;color:var(--ink-2);line-height:1.55;letter-spacing:-.2px}
+  .sug-actions{display:flex;gap:7px}
+  .sug-actions .btn{flex:1;font-size:12px;background:#fff}
+
+  /* ── timeline ── */
+  .timeline{padding:0;overflow:hidden}
+  .timeline summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    gap:8px;padding:15px 16px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;
+  }
+  .timeline summary::-webkit-details-marker{display:none}
+  .timeline summary .cv{color:var(--ink-3);font-size:11px;font-weight:700;transition:transform .2s}
+  .timeline[open] summary .cv{transform:rotate(180deg)}
+  .tl{list-style:none;margin:0;padding:0 16px 14px}
+  .tl li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #F2E9DB;font-size:12px;letter-spacing:-.2px}
+  .tl li:last-child{border-bottom:0}
+  .tl .ic{font-size:13px}
+  .tl .lb{color:var(--ink-2)}
+  .tl .tm{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink);font-size:12px}
+  .tl li.hl .lb,.tl li.hl .tm{color:var(--lav-d)}
+
+  /* ── dock ── */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,rgba(251,246,238,.99) 55%,rgba(251,246,238,0));
+  }
+  .dock-in{max-width:460px;margin:0 auto;display:flex;gap:8px}
+  .btn-copy{
+    flex:1;min-height:54px;border:0;border-radius:17px;
+    background:linear-gradient(135deg,#7E9E7B,#57754F);color:#fff;
+    font:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.4px;
+    box-shadow:0 10px 22px rgba(87,117,79,.30);cursor:pointer;
+  }
+  .btn-copy:active{transform:translateY(1px)}
+  .btn-reset{
+    width:54px;min-height:54px;border-radius:17px;border:1px solid var(--line);background:#FFFDF9;
+    color:var(--ink-2);font:inherit;font-size:19px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm);
+  }
+
+  /* ── toast ── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:40;
+    background:rgba(61,57,52,.94);color:#FFF8EE;font-size:12.5px;font-weight:700;
+    padding:11px 16px;border-radius:13px;max-width:min(86vw,380px);text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;line-height:1.4;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .disclaimer{margin:4px 6px 14px;font-size:10.5px;color:var(--ink-3);line-height:1.65;letter-spacing:-.1px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-head">
+    <span class="emoji" aria-hidden="true">🍼</span>
+    <h1>먹놀잠 수면 계산기</h1>
+    <p>월령만 고르고 기상 시간만 넣으면<br>오늘 낮잠·밤잠 시간을 먹놀잠 순서로 맞춰 드려요</p>
+  </header>
+
+  <section class="card" aria-labelledby="ageH">
+    <div class="card-head">
+      <h2 id="ageH">아기 월령</h2>
+      <span class="hint">생후 개월 수</span>
+    </div>
+    <div class="chips" id="ageChips" role="group" aria-label="아기 월령 선택"></div>
+  </section>
+
+  <section class="card" id="tendCard" aria-labelledby="tendH">
+    <div class="card-head">
+      <h2 id="tendH">우리 아이 깨시 기준</h2>
+      <span class="hint">표준에서 ±15분</span>
+    </div>
+    <div class="tend-chips" id="tendChips" role="group" aria-label="우리 아기 깨시 성향 선택"></div>
+    <p class="tend-current" id="tendCurrent"></p>
+    <button class="toggle" id="fineToggle" aria-expanded="false" aria-controls="finePanel" aria-label="깨시 직접 미세 조정 펼치기">⚙️ 깨시 직접 미세 조정 <span class="cv" aria-hidden="true">▼</span></button>
+    <div class="fine-panel" id="finePanel" role="group" aria-label="구간별 깨시 미세 조정"></div>
+  </section>
+
+  <section class="card summary" aria-labelledby="sumH">
+    <div class="card-head">
+      <h2 id="sumH">이 시기 수면 기준</h2>
+      <span class="hint" id="sumTag">3회 낮잠</span>
+    </div>
+    <div class="sum-grid">
+      <div class="sum-item"><span class="sum-label">평균 깨시</span><strong id="sumWw">2시간 20분</strong></div>
+      <div class="sum-item"><span class="sum-label">낮잠 횟수</span><strong id="sumNaps">3회</strong></div>
+      <div class="sum-item"><span class="sum-label">하루 총 수면</span><strong id="sumSleep">12~15시간</strong></div>
+    </div>
+    <p class="sum-tend" id="sumTend"></p>
+    <p class="sum-detail" id="sumDetail"></p>
+    <p class="sum-bed" id="sumBed"></p>
+    <p class="sum-tip" id="sumTip"></p>
+  </section>
+
+  <section class="card" aria-labelledby="wakeH">
+    <div class="card-head">
+      <h2 id="wakeH">아침 기상 시간</h2>
+      <span class="hint">15분 단위로 조절</span>
+    </div>
+    <div class="wake-row">
+      <button class="step" data-step="-15" aria-label="기상 시간 15분 앞당기기">−15</button>
+      <label class="wake-input">
+        <span class="sr">아침 기상 시간</span>
+        <input type="time" id="wakeTime" value="07:00" step="300">
+      </label>
+      <button class="step" data-step="15" aria-label="기상 시간 15분 미루기">+15</button>
+    </div>
+    <p class="micro">기상 시간을 바꾸면 오늘 하루 스케줄이 통째로 다시 계산돼요.</p>
+  </section>
+
+  <div class="now-banner before" id="nowBanner" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span><span id="nowText">스케줄을 계산하고 있어요</span>
+  </div>
+
+  <div id="schedule" aria-live="polite"></div>
+
+  <p class="disclaimer">월령별 평균 수면 시간을 기준으로 만든 참고용 계산기예요.<br>아기마다 리듬이 다르니 우리 아기 신호를 먼저 봐 주세요.<br>수면 문제가 걱정되면 소아과 선생님과 상의해 주세요.</p>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <button class="btn-copy" id="copyBtn">📋 오늘 스케줄 복사하기</button>
+    <button class="btn-reset" id="resetBtn" aria-label="수정한 기록 모두 되돌리기" title="수정한 기록 모두 되돌리기">↺</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   먹놀잠 수면 계산기 · single file prototype
+   ─ 데이터 · 계산 코어(BSP) · 화면 렌더 · 앱 상태
+   ═══════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+
+  /* ── 1. 월령별 기준 데이터 (0~18개월) ───────────────────── */
+  var AGES = [
+    {
+      id:'m0_1', label:'0~1개월', tag:'신생아',
+      naps:5,
+      ww:[60, 60, 65, 65, 70, 75],
+      dur:[95, 95, 90, 65, 45],
+      max:[150, 150, 120, 90, 60],
+      napTotalText:'6~7시간', totalSleepText:'14~17시간',
+      bedRange:[20*60, 21*60+30], bedRangeText:'20:00~21:30',
+      feed:'수유',
+      tip:'신생아는 깨시 60분을 넘기면 오히려 더 힘들어해요. 낮잠은 2시간을 넘기지 않게 해 주세요.'
+    },
+    {
+      id:'m2', label:'2개월', tag:'2개월',
+      naps:4,
+      ww:[75, 90, 95, 100, 110],
+      dur:[90, 90, 75, 50],
+      max:[120, 120, 90, 60],
+      napTotalText:'4.5~5시간', totalSleepText:'14~16시간',
+      bedRange:[19*60, 20*60+30], bedRangeText:'19:00~20:30',
+      feed:'수유',
+      tip:'저녁 6시 이후엔 낮잠을 재우지 말고, 짧게 먹이며 밤잠으로 이어가요.'
+    },
+    {
+      id:'m3', label:'3개월', tag:'3개월',
+      naps:4,
+      ww:[85, 100, 105, 115, 125],
+      dur:[90, 80, 60, 40],
+      max:[120, 105, 75, 60],
+      napTotalText:'4~4.5시간', totalSleepText:'14~16시간',
+      bedRange:[19*60, 20*60+30], bedRangeText:'19:00~20:30',
+      feed:'수유',
+      tip:'낮잠 4회가 마지막인 시기예요. 낮잠 3이 30분 안쪽으로 짧아지면 곧 3회로 넘어갈 신호예요.'
+    },
+    {
+      id:'m4_5', label:'4~5개월', tag:'4~5개월',
+      naps:3,
+      ww:[120, 130, 145, 165],
+      dur:[80, 80, 45],
+      max:[120, 120, 60],
+      napTotalText:'3~3.5시간', totalSleepText:'12~15시간',
+      bedRange:[19*60, 20*60], bedRangeText:'19:00~20:00',
+      feed:'수유',
+      tip:'4개월 수면 퇴행기예요. 이때는 깨시를 지키는 것만으로도 밤잠이 잡혀요.'
+    },
+    {
+      id:'m6_7', label:'6~7개월', tag:'6~7개월',
+      naps:3,
+      ww:[130, 140, 150, 170],
+      dur:[65, 70, 35],
+      max:[90, 90, 45],
+      napTotalText:'2.5~3시간', totalSleepText:'12~14시간',
+      bedRange:[19*60, 20*60], bedRangeText:'19:00~20:00',
+      feed:'이유식·수유',
+      tip:'낮잠 3회 → 2회 과도기예요. 3번째 낮잠이 30분 안으로 끝나면 2회로 정리해도 좋아요.'
+    },
+    {
+      id:'m8_9', label:'8~9개월', tag:'8~9개월',
+      naps:2,
+      ww:[160, 195, 235],
+      dur:[80, 75],
+      max:[120, 105],
+      napTotalText:'2.5시간 전후', totalSleepText:'12~14시간',
+      bedRange:[19*60, 20*60], bedRangeText:'19:00~20:00',
+      feed:'이유식·수유',
+      tip:'낮잠 2회가 자리 잡는 시기예요. 아침 낮잠을 15분씩 천천히 미뤄 보세요.'
+    },
+    {
+      id:'m10_12', label:'10~12개월', tag:'10~12개월',
+      naps:2,
+      ww:[180, 210, 240],
+      dur:[70, 65],
+      max:[90, 90],
+      napTotalText:'2~2.5시간', totalSleepText:'12~14시간',
+      bedRange:[19*60, 20*60], bedRangeText:'19:00~20:00',
+      feed:'이유식',
+      tip:'하루 두 번 규칙적인 낮잠이 정서 안정에 좋아요. 오후 낮잠은 30분 안쪽으로 줄여 보세요.'
+    },
+    {
+      id:'m13_18', label:'13~18개월', tag:'13~18개월',
+      naps:1,
+      ww:[330, 300],
+      dur:[120],
+      max:[150],
+      napTotalText:'1.5~2.5시간', totalSleepText:'11~14시간',
+      bedRange:[19*60, 20*60], bedRangeText:'19:00~20:00',
+      feed:'이유식',
+      tip:'낮잠 1회로 합쳐지는 시기예요. 점심 식사 직후 12~13시 사이가 가장 잘 자요.'
+    }
+  ];
+
+  var SHORT_NAP_MIN = 45;      // 이보다 짧으면 '쪽잠'
+  var SHORT_NAP_CUT = 15;      // 쪽잠(30~44분) 뒤 다음 깨시 단축(분)
+  var VERY_SHORT_CUT = 20;     // 아주 짧은 쪽잠(30분 미만)이면 조금 더
+  var LATE_MIN = 20;           // 이만큼 늦으면 '밀린 날'
+  var POWER_NAP = 20;          // 파워냅 상한
+  var EARLY_BED = 30;          // 이른 밤잠 당김
+  var CATNAP = 20;             // 보충 쪽잠
+  var WW_MIN = 30;             // 깨시 최소 하한(아무리 줄여도 30분)
+  var FINE_STEP = 5;           // 구간별 직접 조정 단위(분)
+
+  /* ── 깨시 성향 / 구간 정의 ────────────────────────────── */
+  var TEND_OPTIONS = [
+    { v:-15, em:'😴', name:'잠 많은 편', sub:'−15분' },
+    { v:0,   em:'✨', name:'표준',       sub:'(추천)' },
+    { v:15,  em:'⚡', name:'체력 좋은 편', sub:'+15분' }
+  ];
+  var WW_GROUPS = [
+    { g:'first',  name:'첫 깨시' },
+    { g:'mid',    name:'낮잠 사이 깨시' },
+    { g:'prebed', name:'막잠 전 깨시' }
+  ];
+
+  /* ── 2. 시간 계산 코어 ─────────────────────────────────── */
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+  function hhmmToMin(s){
+    if (s === null || s === undefined) return null;
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s).trim());
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+
+  function minToHHMM(min){
+    var m = ((Math.round(min) % 1440) + 1440) % 1440;
+    return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+  }
+
+  function fmtTime(min, withDay){
+    var raw = Math.round(min);
+    var m = ((raw % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mi = m % 60;
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    var s = ap + ' ' + hh + ':' + pad2(mi);
+    if (withDay && raw >= 1440) s += ' +1일';
+    return s;
+  }
+
+  function fmtDur(min){
+    min = Math.round(min);
+    if (min <= 0) return '0분';
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h === 0) return m + '분';
+    if (m === 0) return h + '시간';
+    return h + '시간 ' + m + '분';
+  }
+
+  // 자정을 넘는 값이면 기준 시각과 가까운 날로 맞춘다
+  function alignDay(m, ref, forward){
+    var v = m;
+    if (forward){
+      while (v <= ref) v += 1440;
+    } else {
+      while (v + 720 < ref) v += 1440;
+      while (v - 720 > ref) v -= 1440;
+    }
+    return v;
+  }
+
+  function bedStatus(bedtime, range){
+    var b = ((Math.round(bedtime) % 1440) + 1440) % 1440;
+    if (b < 720) b += 1440;          // 자정 넘긴 취침은 '늦은' 쪽
+    var s = range[0], e = range[1];
+    if (e < s) e += 1440;
+    if (b < s) return { ok:false, dir:'early', diff:s - b };
+    if (b > e) return { ok:false, dir:'late', diff:b - e };
+    return { ok:true, dir:'ok', diff:0 };
+  }
+
+  function meanWw(p){
+    var sum = 0, n = 0;
+    for (var i = 0; i < p.naps; i++){ sum += p.ww[i]; n++; }
+    return Math.round((sum / n) / 5) * 5;
+  }
+
+  function wwDetail(p){
+    var parts = ['첫 깨시 ' + fmtDur(p.ww[0])];
+    if (p.naps > 1){
+      var mid = p.ww.slice(1, p.naps);
+      var mn = Math.min.apply(null, mid), mx = Math.max.apply(null, mid);
+      parts.push('낮잠 사이 ' + (mn === mx ? fmtDur(mn) : fmtDur(mn) + '~' + fmtDur(mx)));
+    }
+    parts.push('막잠 전 ' + fmtDur(p.ww[p.naps]));
+    return parts.join(' · ');
+  }
+
+  /* ── 2-1. 우리 아기 깨시 맞춤 ─────────────────────────────
+     성향 오프셋(−15/0/+15) + 구간별 직접 조정(−5/+5)을 월령 기준
+     깨시 배열에 입혀서 새로운 프로필을 만든다. 최소 30분 하한.
+     ──────────────────────────────────────────────────────── */
+  function normalizeTend(v){
+    var n = parseInt(v, 10);
+    return (n === -15 || n === 15) ? n : 0;
+  }
+
+  function normalizeFine(fine){
+    var out = { first:0, mid:0, prebed:0 };
+    if (!fine || typeof fine !== 'object') return out;
+    for (var i = 0; i < WW_GROUPS.length; i++){
+      var g = WW_GROUPS[i].g;
+      var n = parseInt(fine[g], 10);
+      if (!isFinite(n)) n = 0;
+      n = Math.round(n);
+      out[g] = n - (n % FINE_STEP);   // 5분 단위로 정리
+    }
+    return out;
+  }
+
+  // 깨시 배열의 i번째 값이 어느 구간인가
+  function wwGroupOf(profile, i){
+    if (i <= 0) return 'first';
+    if (i >= profile.naps) return 'prebed';
+    return 'mid';
+  }
+
+  // 구간 → 깨시 배열 인덱스 (중간 깨시가 없는 낮잠 1회면 -1)
+  function wwIndexOf(profile, g){
+    if (g === 'first') return 0;
+    if (g === 'prebed') return profile.naps;
+    return profile.naps < 2 ? -1 : 1;
+  }
+
+  function hasFine(fine){
+    var f = normalizeFine(fine);
+    return !!(f.first || f.mid || f.prebed);
+  }
+
+  function tendLabel(t){
+    t = normalizeTend(t);
+    if (t < 0) return '😴 잠 많은 편(−15분)';
+    if (t > 0) return '⚡ 체력 좋은 편(+15분)';
+    return '✨ 표준';
+  }
+
+  function applyWw(base, tend, fine){
+    var t = normalizeTend(tend), f = normalizeFine(fine);
+    var p = {}, k;
+    for (k in base){ if (Object.prototype.hasOwnProperty.call(base, k)) p[k] = base[k]; }
+    var ww = [];
+    for (var i = 0; i < base.ww.length; i++){
+      var g = wwGroupOf(base, i);
+      var v = base.ww[i] + t + f[g];
+      if (v < WW_MIN) v = WW_MIN;
+      ww.push(v);
+    }
+    p.ww = ww;
+    p.wwBase = base.ww.slice(0);
+    p.tend = t;
+    p.fine = f;
+    p.wwAdjusted = (t !== 0) || !!(f.first || f.mid || f.prebed);
+    return p;
+  }
+
+  /* ── 3. 스케줄 계산(보정 포함) ───────────────────────────
+     strat: { powerNap, skipLast, earlyBed, catnap }
+     ──────────────────────────────────────────────────────── */
+  function buildPlan(profile, wakeMin, overrides, strat){
+    strat = strat || {};
+    var ov = overrides || {};
+    var prevEnd = wakeMin;
+    var total = profile.naps;
+    var skipIdx = (strat.skipLast && total > 1) ? total - 1 : -1;
+    var naps = [];
+
+    for (var i = 0; i < total; i++){
+      if (i === skipIdx) continue;
+      var prevNap = naps.length ? naps[naps.length - 1] : null;
+
+      var wwBase = profile.ww[i];
+      var wwAdj = 0;
+      if (prevNap && prevNap.shortNap){
+        wwAdj = -(prevNap.dur < 30 ? VERY_SHORT_CUT : SHORT_NAP_CUT);
+      }
+      var ww = Math.max(WW_MIN, wwBase + wwAdj);
+
+      var isTargetLast = (i === total - 1);
+      var power = !!(strat.powerNap && isTargetLast);
+      var recDur = power ? Math.min(POWER_NAP, profile.dur[i]) : profile.dur[i];
+      var maxDur = power ? POWER_NAP : profile.max[i];
+
+      var expectedStart = prevEnd + ww;
+      var o = ov[i] || null;
+      var oStart = o ? hhmmToMin(o.start) : null;
+      var oEnd = o ? hhmmToMin(o.end) : null;
+
+      var start, end, edited = false, hasActualEnd = false;
+      if (oStart !== null && oStart !== undefined){
+        start = alignDay(oStart, expectedStart, false);
+        if (oEnd !== null && oEnd !== undefined){
+          end = alignDay(oEnd, start, true);
+          hasActualEnd = true;
+        } else {
+          end = start + recDur;
+        }
+        edited = true;
+      } else if (oEnd !== null && oEnd !== undefined){
+        start = expectedStart;
+        end = alignDay(oEnd, start, true);
+        edited = true;
+        hasActualEnd = true;
+      } else {
+        start = expectedStart;
+        end = start + recDur;
+      }
+
+      var dur = end - start;
+      var nap = {
+        i:i, n:naps.length + 1, ww:ww, wwBase:wwBase, wwAdj:wwAdj,
+        expectedStart:expectedStart, start:start, end:end, dur:dur,
+        recDur:recDur, maxDur:maxDur, edited:edited, hasActualEnd:hasActualEnd,
+        shortNap:(hasActualEnd && dur < SHORT_NAP_MIN),
+        delay:start - expectedStart, over:dur - maxDur,
+        isLast:isTargetLast, powerNap:power, prevEnd:prevEnd
+      };
+      naps.push(nap);
+      prevEnd = end;
+    }
+
+    var lastNap = naps[naps.length - 1] || null;
+    var bedWwBase = profile.ww[total];
+    var bedWwAdj = 0;
+    if (lastNap && lastNap.shortNap){
+      bedWwAdj = -(lastNap.dur < 30 ? VERY_SHORT_CUT : SHORT_NAP_CUT);
+    }
+    var bedWw = Math.max(WW_MIN, bedWwBase + bedWwAdj);
+    var bedtime = prevEnd + bedWw;
+    var catnap = null;
+
+    if (strat.catnap && total >= 2 && lastNap){
+      // 밤잠 시간은 그대로 두고, 그 45분 전에 20분 보충 쪽잠을 끼워 넣는다
+      var cEnd = bedtime - 45;
+      var cStart = cEnd - CATNAP;
+      if (cStart >= prevEnd + 30){
+        catnap = { start:cStart, end:cEnd, dur:CATNAP };
+      }
+    }
+    if (strat.earlyBed) bedtime -= EARLY_BED;
+
+    var totalNap = 0;
+    for (var k = 0; k < naps.length; k++) totalNap += naps[k].dur;
+
+    return {
+      profile:profile, wake:wakeMin, naps:naps, totalNap:totalNap,
+      preBedWw:bedWw, preBedWwBase:bedWwBase, preBedAdj:bedWwAdj,
+      bedtime:bedtime, catnap:catnap,
+      skipped:(skipIdx >= 0),
+      strat:strat
+    };
+  }
+
+  // 자동 보정 계산: 늦게 잠든 날 마지막 낮잠을 파워냅/생략으로 조정
+  function computePlan(profile, wakeMin, overrides, opt){
+    opt = opt || {};
+    var base = buildPlan(profile, wakeMin, overrides, {});
+    var auto = null;        // 적용 가능한 자동 보정(보정 전 보기를 켜도 남겨 둔다)
+    var strat = {};
+
+    var late = false;
+    for (var i = 0; i < base.naps.length; i++){
+      if (base.naps[i].delay >= LATE_MIN) { late = true; break; }
+    }
+    var st = bedStatus(base.bedtime, profile.bedRange);
+    if (late && !st.ok && st.dir === 'late' && base.naps.length > 0){
+      var pn = buildPlan(profile, wakeMin, overrides, { powerNap:true });
+      if (bedStatus(pn.bedtime, profile.bedRange).ok){
+        auto = { code:'powerNap', text:'마지막 낮잠을 ' + POWER_NAP + '분 파워냅으로 줄여 밤잠을 지켰어요' };
+      } else if (profile.naps > 1){
+        auto = { code:'skipLast', text:'마지막 낮잠은 생략하고 밤잠을 앞당겼어요' };
+      }
+      if (auto && !opt.raw){
+        strat = (auto.code === 'powerNap') ? { powerNap:true } : { skipLast:true };
+      }
+    }
+    if (opt.earlyBed) strat.earlyBed = true;
+    if (opt.catnap) strat.catnap = true;
+
+    var plan;
+    if (strat.powerNap || strat.skipLast || strat.earlyBed || strat.catnap){
+      plan = buildPlan(profile, wakeMin, overrides, strat);
+    } else {
+      plan = base;
+    }
+
+    // 하루 낮잠이 모자란 날 → 보충 제안
+    var recTotal = 0;
+    for (var d = 0; d < profile.dur.length; d++) recTotal += profile.dur[d];
+    var shortfall = recTotal - plan.totalNap;
+    var suggestions = null;
+    if (!plan.strat.skipLast && !plan.strat.catnap && !plan.strat.earlyBed){
+      var gapLong = plan.preBedWw - profile.ww[profile.naps] >= 30;
+      if (shortfall >= 40 || (gapLong && shortfall >= 20)){
+        var lastEnd = plan.naps.length ? plan.naps[plan.naps.length - 1].end : plan.wake;
+        var catnapOK = profile.naps >= 2 && (plan.bedtime - 45 - CATNAP) >= lastEnd + 30;
+        var stNow = bedStatus(plan.bedtime, profile.bedRange);
+        var alreadyEarly = (!stNow.ok && stNow.dir === 'early');
+        if (!(alreadyEarly && !catnapOK)){
+          suggestions = {
+            shortfall:shortfall,
+            early:alreadyEarly,
+            earlyBed:!alreadyEarly,
+            earlyBedTime:plan.bedtime - EARLY_BED,
+            catnap:catnapOK
+          };
+        }
+      }
+    }
+
+    return {
+      plan:plan, base:base, auto:auto,
+      autoApplied:!!(strat.powerNap || strat.skipLast),
+      suggestions:suggestions, opt:opt
+    };
+  }
+
+  function findNap(plan, i){
+    for (var k = 0; k < plan.naps.length; k++){
+      if (plan.naps[k].i === i) return plan.naps[k];
+    }
+    return null;
+  }
+
+  // 지금 시각이 스케줄의 어디쯤인지
+  function statusOf(plan, nowMin){
+    if (nowMin < plan.wake){
+      return { type:'before', text:'아직 기상 전이에요 · 기상 ' + fmtTime(plan.wake) + ' 기준으로 계산했어요' };
+    }
+    for (var i = 0; i < plan.naps.length; i++){
+      var n = plan.naps[i];
+      if (nowMin >= n.start && nowMin < n.end){
+        return { type:'sleep', nap:n, text:'지금은 😴 낮잠 ' + n.n + ' 중 · ' + fmtTime(n.end) + '에 깨울 시간이에요 (' + fmtDur(n.end - nowMin) + ' 남음)' };
+      }
+      if (nowMin < n.start){
+        return { type:'play', nap:n, text:'지금은 🧸 놀이 시간 · 낮잠 ' + n.n + '까지 ' + fmtDur(n.start - nowMin) + ' 남았어요' };
+      }
+    }
+    if (plan.catnap && nowMin >= plan.catnap.start && nowMin < plan.catnap.end){
+      return { type:'sleep', text:'지금은 😴 보충 쪽잠 중 · ' + fmtTime(plan.catnap.end) + '에 깨워 주세요' };
+    }
+    if (nowMin < plan.bedtime){
+      return { type:'prebed', text:'마지막 놀이 시간이에요 · 밤잠까지 ' + fmtDur(plan.bedtime - nowMin) + ' 남았어요' };
+    }
+    return { type:'done', text:'오늘 스케줄은 끝났어요 · 내일 아침 기상 시간으로 다시 맞춰 보세요 🌙' };
+  }
+
+  /* ── 4. 문구 ───────────────────────────────────────────── */
+  function summaryText(profile, wakeMin){
+    return {
+      avgWw:fmtDur(meanWw(profile)),
+      naps:profile.naps + '회',
+      sleep:profile.totalSleepText,
+      detail:wwDetail(profile),
+      bed:'권장 취침 ' + profile.bedRangeText + ' · 하루 낮잠 ' + profile.napTotalText,
+      tip:'💡 ' + profile.tip,
+      tag:profile.naps + '회 낮잠 · ' + profile.feed
+    };
+  }
+
+  function bedNote(plan, profile){
+    var st = bedStatus(plan.bedtime, profile.bedRange);
+    if (!st.ok && st.dir === 'late'){
+      return { cls:'warn-b', text:'권장 취침(' + profile.bedRangeText + ')보다 ' + fmtDur(st.diff) + ' 늦어요. 마지막 낮잠을 일찍 깨우면 앞당길 수 있어요.' };
+    }
+    if (!st.ok && st.dir === 'early'){
+      return { cls:'', text:'권장 취침(' + profile.bedRangeText + ')보다 ' + fmtDur(st.diff) + ' 빨라요. 마지막 깨시를 조금 늘리면 맞출 수 있어요.' };
+    }
+    return { cls:'', text:'권장 시간 안에 들어와요. 오늘은 이대로 가면 좋아요.' };
+  }
+
+  /* ── 5. 화면 렌더 ──────────────────────────────────────── */
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  var ACCENTS = ['#8CA98A', '#EC9C86', '#B4A6D3', '#D9B36A', '#8FA8C9'];
+
+  function napCardHTML(n, profile, idx, editing, nowMin){
+    var accent = ACCENTS[idx % ACCENTS.length];
+    var cls = 'nap-card' + (n.shortNap ? ' is-short' : '');
+    var pills = '<span class="pill">' + fmtDur(n.dur) + ' 잠</span>' +
+      '<span class="meta-x">깨시 ' + fmtDur(n.ww) + (n.wwAdj ? ' (−' + Math.abs(n.wwAdj) + '분)' : '') + '</span>';
+    if (n.edited) pills += '<span class="pill edited">수정</span>';
+    if (n.shortNap) pills += '<span class="pill short">쪽잠</span>';
+    if (n.powerNap) pills += '<span class="pill power">파워냅</span>';
+    if (n.delay >= LATE_MIN) pills += '<span class="pill">' + fmtDur(n.delay) + ' 늦음</span>';
+
+    var calibs = '';
+    if (n.wwAdj < 0){
+      calibs += '<div class="calib">⚡ 앞 낮잠이 쪽잠(45분 미만)이라 이 낮잠을 ' + Math.abs(n.wwAdj) + '분 당겼어요</div>';
+    }
+    if (n.delay >= LATE_MIN){
+      calibs += '<div class="calib late">🚗 예상보다 ' + fmtDur(n.delay) + ' 늦게 잠들었어요 · 뒤 일정이 그만큼 밀렸어요</div>';
+    }
+
+    var flow = '<div class="flow">' +
+      '<span class="fi">🍼 먹 <b>' + fmtTime(n.prevEnd) + '</b></span>' +
+      '<span class="ar">→</span>' +
+      '<span class="fi">🧸 놀 <b>' + fmtDur(n.ww) + '</b></span>' +
+      '<span class="ar">→</span>' +
+      '<span class="fi">😴 잠 <b>' + fmtDur(n.dur) + '</b></span>' +
+      '</div>';
+
+    var warn = '';
+    if (n.isLast && profile.naps >= 2){
+      warn = '<div class="warn">🌙 밤잠이 밀리지 않게 <b>최대 ' + fmtDur(n.maxDur) + '</b>까지만 — <b>' + fmtTime(n.start + n.maxDur) + '</b>까지 깨워 주세요</div>';
+    }
+    if (n.over > 0){
+      warn += '<div class="warn">권장 최대보다 ' + fmtDur(n.over) + ' 길어요. 다음 낮잠이 밀릴 수 있어요.</div>';
+    }
+
+    var body;
+    if (editing){
+      body = '<div class="editor">' +
+        '<div class="ed-row">' +
+          '<label class="ed-field"><span>잠든 시간</span><input type="time" data-field="start" data-i="' + n.i + '" value="' + minToHHMM(n.start) + '"></label>' +
+          '<label class="ed-field"><span>깬 시간</span><input type="time" data-field="end" data-i="' + n.i + '" value="' + minToHHMM(n.end) + '"></label>' +
+        '</div>' +
+        '<div class="ed-actions">' +
+          '<button class="btn primary" data-act="save" data-i="' + n.i + '">저장</button>' +
+          '<button class="btn" data-act="cancel">취소</button>' +
+        '</div>' +
+        '<p class="micro" style="margin-top:8px">잠든 시간만 넣으면 권장 시간만큼 자고 깬 걸로 계산해요.</p>' +
+      '</div>';
+    } else {
+      body = '<div class="nap-actions"><button class="btn btn-now" data-act="now" data-i="' + n.i + '">😴 지금 잠들었어요</button></div>' +
+        '<div class="quick">' +
+          '<button class="qbtn" data-act="shortnap" data-i="' + n.i + '">⚡ 30분 만에 깼어요</button>' +
+          '<button class="qbtn" data-act="late" data-i="' + n.i + '">🚗 30분 밀렸어요</button>' +
+          '<button class="qbtn ghost" data-act="edit" data-i="' + n.i + '">✏️ 시간 수정</button>' +
+        '</div>' +
+        (n.edited ? '<button class="undo" data-act="undo" data-i="' + n.i + '">이 낮잠 기록 되돌리기</button>' : '');
+    }
+
+    var nowPill = (nowMin !== undefined && nowMin !== null && nowMin >= n.start && nowMin < n.end)
+      ? '<span class="pill" style="background:#EFEAF8;border-color:#E1D8F0;color:#6F6296">지금</span>' : '';
+
+    return '<article class="' + cls + '" style="--accent:' + accent + '">' +
+      '<div class="nap-top">' +
+        '<span class="nap-badge">낮잠 ' + n.n + '</span>' +
+        '<span class="nap-max">' + (n.powerNap ? '파워냅 ' + n.maxDur + '분 컷' : '권장 ' + fmtDur(n.recDur) + ' · 최대 ' + fmtDur(n.maxDur)) + '</span>' +
+      '</div>' +
+      '<div class="nap-time">' + fmtTime(n.start, true) + ' <span class="til">~</span> ' + fmtTime(n.end, true) + '</div>' +
+      '<div class="nap-meta">' + pills + nowPill + '</div>' +
+      calibs + flow + warn + body +
+    '</article>';
+  }
+
+  function skipCardHTML(plan, profile, idx){
+    var accent = ACCENTS[idx % ACCENTS.length];
+    return '<article class="nap-card skip" style="--accent:' + accent + '">' +
+      '<div class="nap-top"><span class="nap-badge">낮잠 ' + (plan.naps.length + 1) + ' 생략</span>' +
+      '<span class="nap-max">자동 보정</span></div>' +
+      '<div class="nap-time" style="font-size:17px;letter-spacing:-.4px;color:#8C8375">오늘은 재우지 않아요</div>' +
+      '<div class="calib late" style="margin-top:8px">🚗 하루가 밀려 마지막 낮잠을 건너뛰고 밤잠을 앞당겼어요. 아기가 너무 피곤해하면 15분 쪽잠만 재워도 괜찮아요.</div>' +
+      '</article>';
+  }
+
+  function bedCardHTML(plan, profile, computed){
+    var note = bedNote(plan, profile);
+    var badge = '';
+    if (plan.strat.earlyBed) badge = '<span class="bed-badge">이른 밤잠 −30분</span>';
+    else if (computed.autoApplied) badge = '<span class="bed-badge">자동 보정</span>';
+    var rawBtn = '';
+    if (computed.auto){
+      rawBtn = '<div class="bed-raw"><button data-act="raw">' + (computed.opt.raw ? '보정 다시 적용하기' : '보정 전 시간 보기') + '</button></div>';
+    } else if (plan.strat.earlyBed || plan.strat.catnap){
+      rawBtn = '<div class="bed-raw"><button data-act="clearOpt">이 보정 되돌리기</button></div>';
+    }
+    return '<article class="bed-card">' +
+      '<div class="bed-top"><span>🌙 오늘 밤잠 목표</span>' + badge + '</div>' +
+      '<div class="bed-time">' + fmtTime(plan.bedtime, true) + '</div>' +
+      '<div class="bed-meta">막잠 전 깨시 ' + fmtDur(plan.preBedWw) + ' · 권장 취침 ' + profile.bedRangeText + '</div>' +
+      '<div class="bed-note ' + note.cls + '">' + note.text + '</div>' +
+      (computed.autoApplied ? '<div class="bed-note">🛠 ' + computed.auto.text + '</div>' : '') +
+      (plan.catnap ? '<div class="bed-note">🌗 보충 쪽잠 ' + fmtTime(plan.catnap.start) + '~' + fmtTime(plan.catnap.end) + '을 넣고 밤잠을 맞췄어요</div>' : '') +
+      '<p class="bed-tip">잠들기 30분 전엔 불을 낮추고, 마지막 수유는 잠들기 20분 전까지 마쳐 주세요.</p>' +
+      rawBtn +
+      '</article>';
+  }
+
+  function suggestHTML(computed, profile){
+    var s = computed.suggestions;
+    if (!s) return '';
+    var desc;
+    if (s.early){
+      desc = '낮잠이 짧아서 밤잠이 ' + fmtTime(computed.plan.bedtime) + '으로 당겨졌어요. 20분 보충 쪽잠을 넣으면 밤잠을 ' + profile.bedRangeText + '에 맞출 수 있어요.';
+    } else {
+      desc = '오늘 낮잠이 권장보다 ' + fmtDur(s.shortfall) + ' 짧아요. 이대로 두면 밤잠 전에 너무 피곤해질 수 있어요.';
+    }
+    var btns = '';
+    if (s.earlyBed) btns += '<button class="btn" data-act="earlyBed">🌙 이른 밤잠 ' + fmtTime(s.earlyBedTime) + '</button>';
+    if (s.catnap) btns += '<button class="btn" data-act="catnap">🌗 보충 쪽잠 20분</button>';
+    return '<section class="suggest"><h3>🌗 오늘 하루가 조금 짧아요</h3><p>' + desc + '</p><div class="sug-actions">' + btns + '</div></section>';
+  }
+
+  function timelineHTML(plan, profile){
+    var rows = '<li><span class="ic">🌅</span><span class="lb">기상</span><span class="tm">' + fmtTime(plan.wake) + '</span></li>';
+    for (var i = 0; i < plan.naps.length; i++){
+      var n = plan.naps[i];
+      rows += '<li><span class="ic">🍼</span><span class="lb">먹 (' + profile.feed + ')</span><span class="tm">' + fmtTime(n.prevEnd) + '</span></li>';
+      rows += '<li><span class="ic">🧸</span><span class="lb">놀 · 깨시 ' + fmtDur(n.ww) + '</span><span class="tm">' + minToHHMM(n.prevEnd) + '~' + minToHHMM(n.start) + '</span></li>';
+      rows += '<li><span class="ic">😴</span><span class="lb">낮잠 ' + n.n + ' · ' + fmtDur(n.dur) + '</span><span class="tm">' + minToHHMM(n.start) + '~' + minToHHMM(n.end) + '</span></li>';
+    }
+    if (plan.catnap){
+      rows += '<li><span class="ic">🌗</span><span class="lb">보충 쪽잠 · ' + fmtDur(plan.catnap.dur) + '</span><span class="tm">' + minToHHMM(plan.catnap.start) + '~' + minToHHMM(plan.catnap.end) + '</span></li>';
+    }
+    rows += '<li><span class="ic">🌙</span><span class="lb">밤잠</span><span class="tm">' + fmtTime(plan.bedtime) + '</span></li>';
+    return '<details class="card timeline"><summary><span>🗓 오늘 먹놀잠 타임라인</span><span class="cv">▾</span></summary><ul class="tl">' + rows + '</ul></details>';
+  }
+
+  function scheduleHTML(computed, editing, nowMin){
+    var plan = computed.plan, profile = plan.profile;
+    var html = '';
+    html += '<div class="sched-head"><span>오늘 낮잠 <b>' + plan.naps.length + '회</b></span>' +
+      '<span class="r">낮잠 합계 <b>' + fmtDur(plan.totalNap) + '</b> · 권장 ' + profile.napTotalText + '</span></div>';
+
+    for (var i = 0; i < plan.naps.length; i++){
+      html += napCardHTML(plan.naps[i], profile, i, editing === plan.naps[i].i, nowMin);
+    }
+    if (plan.skipped) html += skipCardHTML(plan, profile, plan.naps.length);
+
+    html += bedCardHTML(plan, profile, computed);
+    html += suggestHTML(computed, profile);
+    html += timelineHTML(plan, profile);
+    return html;
+  }
+
+  function copyText(computed){
+    var plan = computed.plan, profile = plan.profile;
+    var lines = [];
+    lines.push('🍼 먹놀잠 스케줄 · ' + profile.label);
+    lines.push('기상 ' + minToHHMM(plan.wake) + ' → 밤잠 ' + minToHHMM(plan.bedtime));
+    if (profile.wwAdjusted){
+      lines.push('깨시 ' + tendLabel(profile.tend) + (hasFine(profile.fine) ? ' + 직접 조정' : ''));
+    }
+    for (var i = 0; i < plan.naps.length; i++){
+      var n = plan.naps[i];
+      lines.push('· 낮잠' + n.n + ' ' + minToHHMM(n.start) + '~' + minToHHMM(n.end) + ' (' + fmtDur(n.dur) +
+        (n.isLast && profile.naps >= 2 ? ' · 최대 ' + fmtDur(n.maxDur) : '') + ')');
+    }
+    if (plan.skipped) lines.push('· 낮잠' + (plan.naps.length + 1) + ' 생략 (이른 밤잠)');
+    if (plan.catnap) lines.push('· 보충 쪽잠 ' + minToHHMM(plan.catnap.start) + '~' + minToHHMM(plan.catnap.end));
+    lines.push('낮잠 합계 ' + fmtDur(plan.totalNap) + ' · 권장 취침 ' + profile.bedRangeText);
+    return lines.join('\n');
+  }
+
+  /* ── 6. 앱 상태·이벤트 ─────────────────────────────────── */
+  var STORE_KEY = 'bommi.babySleepPlanner.v1';
+  var state = {
+    ageId:'m4_5',
+    wake:7 * 60,
+    overrides:{},
+    opt:{},
+    raw:false,
+    editing:null,
+    computed:null,
+    tend:0,                                  // 깨시 성향 오프셋(−15/0/+15)
+    fine:{ first:0, mid:0, prebed:0 },       // 구간별 직접 조정(분)
+    fineOpen:false                           // 미세 조정 패널 펼침 여부
+  };
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function nowMin(){
+    var d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  function profileById(id){
+    for (var i = 0; i < AGES.length; i++) if (AGES[i].id === id) return AGES[i];
+    return AGES[3];
+  }
+  function currentProfile(){ return applyWw(profileById(state.ageId), state.tend, state.fine); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2200);
+  }
+
+  function persist(){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        v:2, day:todayKey(), ageId:state.ageId,
+        wake:minToHHMM(state.wake), overrides:state.overrides,
+        tend:state.tend, fine:normalizeFine(state.fine)
+      }));
+    } catch (e) {}
+  }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && d.ageId) state.ageId = profileById(d.ageId).id;
+      var w = hhmmToMin(d.wake);
+      if (w !== null) state.wake = w;
+      if (d.day === todayKey() && d.overrides && typeof d.overrides === 'object') state.overrides = d.overrides;
+      // 깨시 맞춤 설정은 날짜와 관계없이 유지한다(다음 방문에도 그대로)
+      state.tend = normalizeTend(d.tend);
+      state.fine = normalizeFine(d.fine);
+    } catch (e) {}
+  }
+
+  function renderAgeChips(){
+    var box = document.getElementById('ageChips');
+    var html = '';
+    for (var i = 0; i < AGES.length; i++){
+      var a = AGES[i];
+      html += '<button class="chip" data-age="' + a.id + '" aria-pressed="' + (a.id === state.ageId ? 'true' : 'false') + '">' + a.label + '</button>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderSummary(){
+    var p = currentProfile();
+    var t = summaryText(p, state.wake);
+    document.getElementById('sumWw').textContent = t.avgWw;
+    document.getElementById('sumNaps').textContent = t.naps;
+    document.getElementById('sumSleep').textContent = t.sleep;
+    document.getElementById('sumDetail').textContent = t.detail;
+    document.getElementById('sumBed').textContent = t.bed;
+    document.getElementById('sumTip').textContent = t.tip;
+    document.getElementById('sumTag').textContent = t.tag;
+    var st = document.getElementById('sumTend');
+    if (st){
+      var txt;
+      if (!p.wwAdjusted) txt = '✨ 표준 깨시로 계산했어요';
+      else txt = tendLabel(state.tend) + (hasFine(state.fine) ? ' · 직접 조정 포함' : '') + ' 깨시로 계산';
+      st.textContent = txt;
+      st.className = 'sum-tend' + (p.wwAdjusted ? ' is-set' : '');
+    }
+  }
+
+  /* ── 깨시 성향·미세 조정 화면 ─────────────────────────── */
+  function fineRowHTML(p, g, name){
+    var idx = wwIndexOf(p, g);
+    var val, delta = '';
+    if (idx < 0){
+      val = '낮잠이 1회라 조정할 곳이 없어요';
+    } else {
+      val = fmtDur(p.ww[idx]);
+      var d = p.fine[g] || 0;
+      if (d) delta = ' <span class="dl">(' + (d > 0 ? '+' : '−') + Math.abs(d) + '분)</span>';
+    }
+    var btns = idx < 0 ? '' :
+      '<button class="fbtn" data-act="fine" data-g="' + g + '" data-d="-' + FINE_STEP + '" aria-label="' + name + ' ' + FINE_STEP + '분 줄이기">−' + FINE_STEP + '</button>' +
+      '<button class="fbtn" data-act="fine" data-g="' + g + '" data-d="' + FINE_STEP + '" aria-label="' + name + ' ' + FINE_STEP + '분 늘리기">+' + FINE_STEP + '</button>';
+    return '<div class="fine-row' + (idx < 0 ? ' is-off' : '') + '" data-g="' + g + '">' +
+      '<div class="fine-lab"><div class="fine-name">' + name + '</div><div class="fine-val">' + val + delta + '</div></div>' +
+      '<div class="fine-btns">' + btns + '</div></div>';
+  }
+
+  function finePanelHTML(p){
+    var html = '<div class="fine-rows">';
+    for (var i = 0; i < WW_GROUPS.length; i++){
+      html += fineRowHTML(p, WW_GROUPS[i].g, WW_GROUPS[i].name);
+    }
+    html += '</div>' +
+      '<button class="fine-reset" data-act="resetWw">표준으로 되돌리기</button>' +
+      '<p class="fine-note">구간별로 ' + FINE_STEP + '분씩 조절돼요. 깨시는 ' + WW_MIN + '분 아래로는 내려가지 않아요.</p>';
+    return html;
+  }
+
+  function renderTend(){
+    var base = profileById(state.ageId);
+    var p = applyWw(base, state.tend, state.fine);
+    var chips = '';
+    for (var i = 0; i < TEND_OPTIONS.length; i++){
+      var o = TEND_OPTIONS[i];
+      chips += '<button class="chip" data-tend="' + o.v + '" aria-pressed="' + (state.tend === o.v ? 'true' : 'false') + '">' +
+        '<span class="t-em" aria-hidden="true">' + o.em + '</span>' +
+        '<span class="t-name">' + o.name + '</span>' +
+        '<span class="t-sub">' + o.sub + '</span></button>';
+    }
+    document.getElementById('tendChips').innerHTML = chips;
+
+    var cur = '지금 깨시 · 첫 <b>' + fmtDur(p.ww[0]) + '</b>';
+    if (base.naps > 1){
+      var mid = p.ww.slice(1, base.naps);
+      var mn = Math.min.apply(null, mid), mx = Math.max.apply(null, mid);
+      cur += ' · 낮잠 사이 <b>' + (mn === mx ? fmtDur(mn) : fmtDur(mn) + '~' + fmtDur(mx)) + '</b>';
+    }
+    cur += ' · 막잠 전 <b>' + fmtDur(p.ww[base.naps]) + '</b>';
+    var tagTxt;
+    if (!p.wwAdjusted) tagTxt = '✨ 표준 깨시';
+    else tagTxt = tendLabel(state.tend) + (hasFine(state.fine) ? ' · 직접 조정 포함' : '') + ' 적용';
+    document.getElementById('tendCurrent').innerHTML = cur + '<br><span class="tcur-tag">' + tagTxt + '</span>';
+
+    var tg = document.getElementById('fineToggle');
+    tg.innerHTML = '⚙️ 깨시 직접 미세 조정 <span class="cv" aria-hidden="true">' + (state.fineOpen ? '▲' : '▼') + '</span>';
+    if (tg.setAttribute){
+      tg.setAttribute('aria-expanded', state.fineOpen ? 'true' : 'false');
+      tg.setAttribute('aria-label', '깨시 직접 미세 조정 ' + (state.fineOpen ? '접기' : '펼치기'));
+    }
+    document.getElementById('finePanel').innerHTML = state.fineOpen ? finePanelHTML(p) : '';
+  }
+
+  function render(){
+    var p = currentProfile();
+    var computed = computePlan(p, state.wake, state.overrides, {
+      raw:state.raw, earlyBed:!!state.opt.earlyBed, catnap:!!state.opt.catnap
+    });
+    state.computed = computed;
+    document.getElementById('schedule').innerHTML = scheduleHTML(computed, state.editing, nowMin());
+    updateNow();
+  }
+
+  function updateNow(){
+    var banner = document.getElementById('nowBanner');
+    var textEl = document.getElementById('nowText');
+    if (!banner || !state.computed) return;
+    var st = statusOf(state.computed.plan, nowMin());
+    banner.className = 'now-banner ' + st.type;
+    textEl.textContent = st.text;
+    var cards = document.querySelectorAll('.nap-card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('is-now');
+    if (st.type === 'sleep' && st.nap){
+      var idx = -1;
+      for (var k = 0; k < state.computed.plan.naps.length; k++){
+        if (state.computed.plan.naps[k].i === st.nap.i) idx = k;
+      }
+      if (idx >= 0 && cards[idx]) cards[idx].style.outline = '2px solid #DCD2F0';
+    } else {
+      for (var j = 0; j < cards.length; j++) cards[j].style.outline = '';
+    }
+  }
+
+  function onTendClick(e){
+    var btn = e.target && e.target.closest ? e.target.closest('.chip') : null;
+    if (!btn) return;
+    var v = parseInt(btn.getAttribute('data-tend'), 10);
+    if (v !== -15 && v !== 0 && v !== 15) return;
+    if (v === state.tend) return;
+    state.tend = v;
+    renderSummary();
+    renderTend();
+    render();
+    persist();
+    if (v === 0) toast('깨시를 표준으로 맞췄어요');
+    else if (v < 0) toast('잠 많은 편 · 깨시 15분 짧게 계산했어요');
+    else toast('체력 좋은 편 · 깨시 15분 길게 계산했어요');
+  }
+
+  function onFineToggle(){
+    state.fineOpen = !state.fineOpen;
+    renderTend();
+  }
+
+  function onFineClick(e){
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'resetWw'){
+      state.tend = 0;
+      state.fine = normalizeFine(null);
+      renderSummary();
+      renderTend();
+      render();
+      persist();
+      toast('깨시를 표준으로 되돌렸어요');
+      return;
+    }
+    if (act !== 'fine') return;
+
+    var g = btn.getAttribute('data-g');
+    var d = parseInt(btn.getAttribute('data-d'), 10);
+    if (!g || !d) return;
+    var base = profileById(state.ageId);
+    var idx = wwIndexOf(base, g);
+    if (idx < 0) return;
+
+    var before = applyWw(base, state.tend, state.fine);
+    var trial = normalizeFine(state.fine);
+    trial[g] = (trial[g] || 0) + d;
+    var after = applyWw(base, state.tend, trial);
+    if (after.ww[idx] === before.ww[idx]){
+      toast('깨시는 최소 ' + WW_MIN + '분 아래로는 내려가지 않아요');
+      return;
+    }
+    state.fine = trial;
+    renderSummary();
+    renderTend();
+    render();
+    persist();
+
+    var name = '깨시';
+    for (var i = 0; i < WW_GROUPS.length; i++) if (WW_GROUPS[i].g === g) name = WW_GROUPS[i].name;
+    toast(name + ' ' + Math.abs(d) + '분 ' + (d > 0 ? '늘렸어요' : '줄였어요'));
+  }
+
+  function setOverride(i, patch){
+    var cur = state.overrides[i] || {};
+    var next = { start:cur.start || null, end:cur.end || null };
+    if (patch.start !== undefined) next.start = patch.start;
+    if (patch.end !== undefined) next.end = patch.end;
+    if (!next.start && !next.end) delete state.overrides[i];
+    else state.overrides[i] = next;
+    state.opt = {};
+    state.raw = false;
+    render();
+    persist();
+  }
+
+  function onScheduleClick(e){
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var iAttr = btn.getAttribute('data-i');
+    var i = iAttr !== null ? parseInt(iAttr, 10) : null;
+    var plan = state.computed ? state.computed.plan : null;
+    var n = (plan && i !== null) ? findNap(plan, i) : null;
+
+    if (act === 'now' && n){
+      setOverride(i, { start:minToHHMM(nowMin()), end:null });
+      toast('낮잠 ' + n.n + ' 시작을 ' + fmtTime(nowMin()) + '으로 기록했어요');
+    } else if (act === 'shortnap' && n){
+      setOverride(i, { start:minToHHMM(n.start), end:minToHHMM(n.start + 30) });
+      toast('쪽잠으로 기록했어요 · 다음 일정을 다시 맞췄어요');
+    } else if (act === 'late' && n){
+      setOverride(i, { start:minToHHMM(n.start + 30), end:minToHHMM(n.end + 30) });
+      toast('30분 밀린 걸로 기록했어요 · 남은 하루를 다시 짰어요');
+    } else if (act === 'edit'){
+      state.editing = i;
+      render();
+    } else if (act === 'cancel'){
+      state.editing = null;
+      render();
+    } else if (act === 'save'){
+      var sEl = document.querySelector('.editor input[data-field="start"]');
+      var eEl = document.querySelector('.editor input[data-field="end"]');
+      var sv = sEl ? sEl.value : '';
+      var ev = eEl ? eEl.value : '';
+      var patch = {};
+      patch.start = hhmmToMin(sv) !== null ? sv : null;
+      patch.end = hhmmToMin(ev) !== null ? ev : null;
+      state.editing = null;
+      setOverride(i, patch);
+      toast('기록을 반영했어요');
+    } else if (act === 'undo'){
+      delete state.overrides[i];
+      state.opt = {};
+      state.raw = false;
+      render();
+      persist();
+      toast('이 낮잠 기록을 되돌렸어요');
+    } else if (act === 'earlyBed'){
+      state.opt = { earlyBed:true };
+      render();
+      toast('밤잠을 30분 앞당겼어요');
+    } else if (act === 'catnap'){
+      state.opt = { catnap:true };
+      render();
+      toast('보충 쪽잠을 넣었어요');
+    } else if (act === 'clearOpt'){
+      state.opt = {};
+      render();
+      toast('보정을 되돌렸어요');
+    } else if (act === 'raw'){
+      state.raw = !state.raw;
+      render();
+      persist();
+    }
+  }
+
+  function stepWake(delta){
+    state.wake = ((state.wake + delta) % 1440 + 1440) % 1440;
+    var inp = document.getElementById('wakeTime');
+    if (inp) inp.value = minToHHMM(state.wake);
+    render();
+    persist();
+  }
+
+  function onWakeChange(){
+    var v = hhmmToMin(document.getElementById('wakeTime').value);
+    if (v === null) return;
+    state.wake = v;
+    render();
+    persist();
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copySchedule(){
+    var text = copyText(state.computed || computePlan(currentProfile(), state.wake, state.overrides, {}));
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){
+        toast('오늘 스케줄을 복사했어요 📋');
+      })['catch'](function(){
+        fallbackCopy(text);
+        toast('오늘 스케줄을 복사했어요 📋');
+      });
+    } else {
+      fallbackCopy(text);
+      toast('오늘 스케줄을 복사했어요 📋');
+    }
+  }
+
+  function resetAll(){
+    var had = false;
+    for (var k in state.overrides) { if (Object.prototype.hasOwnProperty.call(state.overrides, k)) had = true; }
+    state.overrides = {};
+    state.opt = {};
+    state.raw = false;
+    state.editing = null;
+    render();
+    persist();
+    toast(had ? '수정한 기록을 모두 되돌렸어요' : '아직 수정한 기록이 없어요');
+  }
+
+  function initApp(){
+    load();
+    renderAgeChips();
+    renderSummary();
+    renderTend();
+    var inp = document.getElementById('wakeTime');
+    inp.value = minToHHMM(state.wake);
+    inp.addEventListener('change', onWakeChange);
+    inp.addEventListener('input', function(){ if (hhmmToMin(inp.value) !== null) onWakeChange(); });
+
+    var steps = document.querySelectorAll('[data-step]');
+    for (var s = 0; s < steps.length; s++){
+      (function(btn){
+        btn.addEventListener('click', function(){ stepWake(parseInt(btn.getAttribute('data-step'), 10)); });
+      })(steps[s]);
+    }
+
+    document.getElementById('ageChips').addEventListener('click', function(e){
+      var chip = e.target.closest ? e.target.closest('.chip') : null;
+      if (!chip) return;
+      var id = chip.getAttribute('data-age');
+      if (id === state.ageId) return;
+      state.ageId = id;
+      state.editing = null;
+      state.opt = {};
+      state.raw = false;
+      // 월령이 바뀌면 직접 조정값은 새 월령 기준으로 초기화(성향 오프셋은 유지)
+      state.fine = normalizeFine(null);
+      // 낮잠 수가 바뀌면 범위를 벗어난 기록은 버린다
+      var maxN = currentProfile().naps;
+      var next = {};
+      for (var k in state.overrides){
+        if (Object.prototype.hasOwnProperty.call(state.overrides, k) && parseInt(k, 10) < maxN) next[k] = state.overrides[k];
+      }
+      state.overrides = next;
+      renderAgeChips();
+      renderSummary();
+      renderTend();
+      render();
+      persist();
+    });
+
+    document.getElementById('tendChips').addEventListener('click', onTendClick);
+    document.getElementById('fineToggle').addEventListener('click', onFineToggle);
+    document.getElementById('finePanel').addEventListener('click', onFineClick);
+
+    document.getElementById('schedule').addEventListener('click', onScheduleClick);
+    document.getElementById('copyBtn').addEventListener('click', copySchedule);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+    render();
+    persist();   // 첫 방문에도 지금 상태를 저장해 둔다
+    setInterval(updateNow, 30000);
+  }
+
+  /* ── 7. 내보내기(테스트용) ─────────────────────────────── */
+  var BSP = {
+    AGES:AGES, SHORT_NAP_MIN:SHORT_NAP_MIN, LATE_MIN:LATE_MIN, POWER_NAP:POWER_NAP, EARLY_BED:EARLY_BED,
+    WW_MIN:WW_MIN, FINE_STEP:FINE_STEP, TEND_OPTIONS:TEND_OPTIONS, WW_GROUPS:WW_GROUPS,
+    applyWw:applyWw, wwGroupOf:wwGroupOf, wwIndexOf:wwIndexOf,
+    normalizeTend:normalizeTend, normalizeFine:normalizeFine, tendLabel:tendLabel, hasFine:hasFine,
+    hhmmToMin:hhmmToMin, minToHHMM:minToHHMM, fmtTime:fmtTime, fmtDur:fmtDur,
+    alignDay:alignDay, bedStatus:bedStatus, meanWw:meanWw, wwDetail:wwDetail,
+    buildPlan:buildPlan, computePlan:computePlan, findNap:findNap, statusOf:statusOf,
+    summaryText:summaryText, bedNote:bedNote, scheduleHTML:scheduleHTML,
+    copyText:copyText, profileById:profileById
+  };
+  if (typeof globalThis !== 'undefined') globalThis.BSP = BSP;
+  if (typeof module !== 'undefined' && module.exports) module.exports = BSP;
+
+  if (typeof document !== 'undefined' && document.getElementById) initApp();
+})();
+</script>
+</body>
+</html>
