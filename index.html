@@ -67,14 +67,16 @@
   }
 
   /* ── 맞춤 설정(접이식) ── */
-  .tune{margin-top:12px;border-top:1px dashed #EFE5D6;padding-top:2px}
+  .tune{margin-top:12px;padding-top:2px}
   .tune summary{
     list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-    gap:8px;padding:9px 1px 3px;font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.2px;
+    gap:8px;margin-top:12px;padding:10px 11px;border-radius:12px;background:#FBF7EF;border:1px solid #F1E8DA;
+    font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.2px;
   }
   .tune summary::-webkit-details-marker{display:none}
   .tune summary .cv{font-size:10px;color:var(--ink-3);transition:transform .2s}
   .tune[open] summary .cv{transform:rotate(180deg)}
+  .tune[open] summary{background:var(--lav-l);border-color:#E1D8F0;color:var(--lav-d)}
   .tune-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tune-body{padding-top:6px}
   .tune-lab{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px;margin:0 0 7px}
@@ -296,7 +298,7 @@
   .tlg-axis{position:relative;height:13px}
   .tlg-tick{position:absolute;top:0;font-size:9px;font-weight:700;color:var(--ink-3);letter-spacing:-.2px;white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
   .tlg-feed{position:relative;height:16px}
-  .tlg-feedmark{position:absolute;top:2px;transform:translateX(-50%);font-size:9px;line-height:1;opacity:.92}
+  .tlg-feedmark{position:absolute;top:1px;transform:translateX(-50%);font-size:11px;line-height:1;opacity:.95}
   .tlg-ribbon{position:relative;height:40px;border-radius:12px;overflow:hidden;background:#F7F2E8;box-shadow:inset 0 0 0 1px #EEE4D5}
   .tlg-seg{
     position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;
@@ -1138,7 +1140,8 @@
       '</div>';
   }
 
-  function timelineHTML(plan, profile, nowMinV){
+  /* ── 상세 시간표(접기) ──────────────────────────────── */
+  function timelineHTML(plan, profile){
     var rows = '<li><span class="ic">🌅</span><span class="lb">기상</span><span class="tm">' + fmtTime(plan.wake) + '</span></li>';
     for (var i = 0; i < plan.naps.length; i++){
       var n = plan.naps[i];
@@ -1150,20 +1153,19 @@
       rows += '<li><span class="ic">🌗</span><span class="lb">보충 쪽잠 · ' + fmtDur(plan.catnap.dur) + '</span><span class="tm">' + minToHHMM(plan.catnap.start) + '~' + minToHHMM(plan.catnap.end) + '</span></li>';
     }
     rows += '<li><span class="ic">🌙</span><span class="lb">밤잠</span><span class="tm">' + fmtTime(plan.bedtime) + '</span></li>';
-    return timelineGraphHTML(plan, profile, nowMinV) +
-      '<details class="tl-detail"><summary>상세 시간표 <span class="cv" aria-hidden="true">▾</span></summary><ul class="tl">' + rows + '</ul></details>';
+    return '<details class="tl-detail"><summary>상세 시간표 <span class="cv" aria-hidden="true">▾</span></summary><ul class="tl">' + rows + '</ul></details>';
   }
-
   function scheduleHTML(computed, editing, nowMinV, moreIdx){
     var plan = computed.plan, profile = plan.profile;
     var html = '';
-    html += timelineHTML(plan, profile, nowMinV);
+    html += timelineGraphHTML(plan, profile, nowMinV);
     for (var i = 0; i < plan.naps.length; i++){
       html += napRowHTML(plan.naps[i], profile, editing === plan.naps[i].i, moreIdx, nowMinV);
     }
     if (plan.skipped) html += skipRowHTML(plan, profile);
     html += bedRowHTML(plan, profile, computed);
     html += suggestHTML(computed, profile);
+    html += timelineHTML(plan, profile);
     return html;
   }
 
